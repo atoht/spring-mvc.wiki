@@ -1,6 +1,6 @@
 #!/usr/bin/perl
 
-use Spreadsheet::WriteExcel::Big;
+use Spreadsheet::WriteExcel;
 use Encode;#
 use DBI;
 use Data::Dump qw(dump);
@@ -39,7 +39,7 @@ exit;
 print "write to excel..\n";
 
 #创建表格文件
-my $excel = Spreadsheet::WriteExcel::Big->new("test.xls") || die "文件创建失败:$!";
+my $excel = Spreadsheet::WriteExcel->new("test.xls") || die "文件创建失败:$!";
 #添加sheet页
 my $sheet = $excel->add_worksheet('result');
 #表的格式
@@ -48,9 +48,13 @@ $title_style->set_size(11);
 $title_style->set_align('center');
 my $sheet_col = 0; #sheet列
 #将结果写入表格
+$sheet_col++;
+my $format3 = $excel->add_format(align => merge);
+$sheet->merge_range(0,0,0,1,'dfsd',$format3);
 for (my $i=0;$i<=$#cols_name ;$i++) #列信息
 {
 $sheet->set_column($cols[$i], length($cols_name[$i])+8);
+
 $sheet->write($sheet_col,$i,$cols_name[$i],$title_style);
 }
 #冻结表首行
@@ -62,6 +66,7 @@ while (my @row = $sth->fetchrow_array)
         {
                 next if ($row[$i] eq ''); #无信息，就不写入
                 Encode::_utf8_on($row[$i]); #把$row[i]当作utf8来处理
+
                 $sheet->write($sheet_col, $i,$row[$i]);
         }
 }
